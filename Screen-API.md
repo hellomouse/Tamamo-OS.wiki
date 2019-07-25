@@ -21,7 +21,6 @@ Furthermore, the screen lib comes with additional methods for basic drawing such
     + [screen.getGPUProxy](#screengetgpuproxy-table-gpuproxy)
 - [Rendering Methods](#rendering-methods)
     + [screen.clear](#screenclearint-color-float-alpha-00-10)
-    + [screen.setChar](#screensetcharint-x-int-y-int-fgcolor-int-bgcolor-int-symbol)
     + [screen.update](#screenupdateboolean-force)
 - [Basic Drawing](#basic-drawing)
     + [screen.setBackground](#screensetbackgroundint-color-boolean-ispalette-int-previouscolor-boolean-ispaletteindex)
@@ -46,13 +45,12 @@ Furthermore, the screen lib comes with additional methods for basic drawing such
     + [screen.drawBrailleLine](#screendrawbraillelinefloat-x1-float-y1-float-x2-float-y2-float-alpha-00-10-boolean-success)
 - [Auxiliary Methods](#auxiliary-methods)
     + [screen.flush](#screenflushint-w-int-h)
-    + [screen.getRaw](#screengetrawint-x-int-y-boolean-dontnormalize-int-bgcolor-int-fgcolor-string-symbol)
+    + [screen.rawGet](#screenrawgetint-x-int-y-boolean-dontnormalize-int-bgcolor-int-fgcolor-string-symbol)
+    + [screen.rawSet](#screenrawsetint-x-int-y-int-fgcolor-int-bgcolor-int-symbol)
     + [screen.getIndex](#screengetindexint-x-int-y-int-index)
     + [screen.getCoords](#screengetcoordsint-index-int-x-int-y)
     + [screen.getCurrentBuffer](#screengetcurrentbuffer-table-backgroundbuffer-table-foregroundbuffer-table-symbolbuffer)
     + [screen.getChangeBuffer](#screengetchangebuffer-table-backgroundbuffer-table-foregroundbuffer-table-symbolbuffer)
-    + [screen.rawSet](#screenrawsetint-index-int-background-int-foreground-string-symbol)
-    + [screen.rawGet](#screenrawgetint-index-int-background-int-foreground-string-symbol)
 - [Example](#example)
 - [Using screen.lua in existing programs](#using-screenlua-in-existing-programs)
 
@@ -95,9 +93,6 @@ Returns current GPU component proxy.
 
 ### screen.clear(*int* color, **float* alpha *[0.0; 1.0]*)
 Draw a rectangle across the entire screen with color and optional alpha value.
-
-### screen.setChar(*int* x, *int* y, *int* fgColor, *int* bgColor, *int* symbol)
-Quick "raw" set that respects drawing bounds. This method **does not do type checking of any kind**, use with caution! To specify a palette index instead of a direct color, make the number negative. For example, *fgColor = -1* would mean the palette index 0 (First palette color).
 
 ### screen.update(**boolean* force)
 Collapses the change buffer onto the current buffer and renders everything changes to the screen. If the optional **force** argument is enabled it will redraw the entire current buffer from scratch.
@@ -174,8 +169,12 @@ These methods are mostly used internally and will not be useful, but in case you
 ### screen.flush(*int* w, *int* h)
 Clears the current screen buffer with black and whitespace symbols. Also resets any drawing bounds set. If either *w* or *h* are **not specified** w and h will be set to the current GPU resolution. Note this method does not change GPU resolution or actually fill the screen, it only re-creates the buffer.
 
-### screen.getRaw(*int* x, *int* y, **boolean* dontNormalize): *int* bgColor, *int* fgColor, *string* symbol
-Returns the background, foreground and symbol at a location. By default palette colors are normalized into a hex number instead of a palette index, this can be disabled by setting **dontNormalize** to true.
+### screen.rawGet(*int* x, *int* y, **boolean* dontNormalize): *int* bgColor, *int* fgColor, *string* symbol
+Returns the background, foreground and symbol at a location. By default palette colors are normalized into a hex number instead of a palette index. Will return the change buffer first, and if there are no changes it returns the current buffer.
+
+### screen.rawSet(*int* x, *int* y, *int* fgColor, *int* bgColor, *int* symbol)
+Quick "raw" set that respects drawing bounds. This method **does not do type checking of any kind**, use with caution! To specify a palette index instead of a direct color, make the number negative. For example, *fgColor = -1* would mean the palette index 0 (First palette color).
+
 
 ### screen.getIndex(*int* x, *int* y): *int* index
 Converts screen x,y coordinates into a buffer index. For example, if the buffer had a width of 10 and a height of 5, a coordinate of (1, 2) would have an index of 11, being the 11th character reading left to right, top down.
@@ -188,12 +187,6 @@ Get the buffers representing what is currently on the screen. Each buffer is 1-d
 
 ### screen.getChangeBuffer(): *table* backgroundBuffer, *table* foregroundBuffer, *table* symbolBuffer
 Get the buffers representing changes to be applied in the next *update()* call. Each buffer is 1-dimensional, coordinates can be converted to a table index with **screen.getIndex**.
- 
-### screen.rawSet(*int* index, *int* background, *int* foreground, *string* symbol)
-Directly update the change buffers at a index. **Does not do drawing bound checking.** 
-
-### screen.rawGet(*int* index): *int* background, *int* foreground, *string* symbol
-Get the data of the current buffer at the given index.
 
 # Example
 ```lua
