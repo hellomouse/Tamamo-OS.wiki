@@ -124,7 +124,7 @@ Copy will respect any screen drawing bounds that are set. Note that copy() will 
 Fills a rectangle with the specified character. The fill character must be a string of length one, i.e. a single character. Returns `true` if buffer was updated, `false` if not. This method does not call update()
 
 # Higher level drawing
-These methods use the current background color; use `screen.setBackground()` to set the color used to draw. Note that `screen.setBackground` is seperate from `gpu.setBackground`. In the methods that allow specifying a custom symbol, the current screen foreground color (not GPU foreground!) will also be applied to non-space symbols.
+These methods use the current background color (with the exception of drawText); use `screen.setBackground()` to set the color used to draw. Note that `screen.setBackground` is seperate from `gpu.setBackground`. In the methods that allow specifying a custom symbol, the current screen foreground color (not GPU foreground!) will also be applied to non-space symbols.
 
 ### screen.drawRectangle(*int* x, *int* y, *int* w, *int* h, **float* alpha *[0.0; 1.0]*, **string* symbol): *boolean* success
 Draws a rectangle, with optional alpha (default 1) and a symbol (default: " ").
@@ -143,6 +143,8 @@ Draws a rectangle outline with box drawing characters. This creates a rectangle 
 
 ### screen.drawText(*int* x, *int* y, *string* string,  **float* alpha *[0.0; 1.0]*, **boolean* blendBg): *boolean* success
 Draw text at specified location. All text will be on one row, newlines and such will be rendered as special characters. If blendBg is enabled (default: true) then the text will "camouflage" itself against whatever background is behind it, otherwise it will function identically to `screen.set` and use the current screen background color. Alpha is optional (default: 1).
+
+**This method uses the current foreground color if blendBg is true (default)**
 
 ### screen.drawEllipse(*int* x, *int* y, *int* a, *int* b, **float* alpha *[0.0; 1.0]*, **string* symbol): *boolean* success
 Draws an ellipse centered at x, y with semi-axii of lengths a and b (along the x and y direction respectively). You can optionally specify an alpha (default 1) and a symbol (default: " ").
