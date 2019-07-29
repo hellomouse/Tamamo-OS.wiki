@@ -16,6 +16,8 @@ local eventing = require('eventing')
 -- initialize an event loop
 local loop = eventing.EventLoop:create()
 
+local async = eventing.async
+local await = eventing.await
 -- define an asynchronous sleep() that can be awaited
 local function sleep(seconds)
   -- create a new promise
