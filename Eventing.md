@@ -17,7 +17,7 @@ local eventing = require('eventing')
 local loop = eventing.EventLoop:create()
 
 -- define an asynchronous sleep() that can be awaited
-function sleep(seconds)
+local function sleep(seconds)
   -- create a new promise
   local promise = eventing.Promise:create()
   -- create a new timer that will fire after given time
