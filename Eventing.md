@@ -13,41 +13,54 @@ Proper event loops for OpenComputers. Among other stuff. Basically just asynchro
 
 local eventing = require('eventing')
 
+-- initialize an event loop
 local loop = eventing.EventLoop:create()
 
+-- define an asynchronous sleep() that can be awaited
 function sleep(seconds)
+  -- create a new promise
   local promise = eventing.Promise:create()
+  -- create a new timer that will fire after given time
   local timer = eventing.Timer:setTimeout(function()
+    -- resolve promise when timer fires
     promise:resolveDeferred()
   end, seconds)
+  -- attach timer to loop
   loop:attachTimer(timer)
+  -- return the promise that was created
   return promise
 end
 
+-- asynchronously wait 3 seconds, then print
 local yay1 = async(function()
   await(sleep(3))
   print('waited for 3 seconds')
 end)
 
+-- asynchronously wait 5 seconds, then print
 local yay2 = async(function()
   await(sleep(5))
   print('waited for 5 seconds')
 end)
 
+-- log all signals the system has given us
 loop.signals:addGlobalListener(function(...)
   print(...)
 end)
 
+-- exit this program when ctrl+c is received
 loop.signals:on('interrupted', function()
   loop:stop()
 end)
 
 loop:setImmediate(function()
   print('press ctrl+c to exit')
+  -- the following 2 functions will not block since they immediately start asynchronously sleeping
   yay1()
   yay2()
 end)
 
+-- start the event loop, will block until stop() is called
 loop:start()
 print('done!')
 ```
